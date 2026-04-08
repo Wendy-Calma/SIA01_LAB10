@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Northwind - Order Calendar</title>
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js'></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #c668ab;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #923578;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #f7bee7;
+            text-align: center;
+            margin-bottom: 25px;
+            font-weight: 800;
+        }
+        .performance-badge {
+            font-size: 0.8rem;
+            background: #f8fafc;
+            padding: 6px 14px;
+            border-radius: 50px;
+            color: #64748b;
+            border: 1px solid #e2e8f0;
+            font-family: monospace;
+        }
+
+        /* Styling the events as requested in the lab */
+        .fc-event {
+            cursor: pointer;
+            border: none !important;
+            background-color: #38bdf8 !important; /* Sky Blue */
+            color: #0f172a !important;
+            padding: 2px 4px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+        }
+        .fc-event-title {
+            font-weight: bold;
+            white-space: normal !important; 
+        }
+        .fc-event {
+            cursor: pointer;
+            padding: 2px;
+        }
+        .fc-toolbar-chunk {
+            color: #f7bee7;
+        }
+        .fc-prev-button.fc-button.fc-button-primary {
+            background-color: #f7bee7;
+        }
+        .fc-scrollgrid {
+            color: #f7bee7;
+        }
+        .fc-scrollgrid-section.fc-scrollgrid-section-header{
+            color: rgb(16, 15, 72);
+        }
+    </style>
+    <!-- eyyo malunggay pandesal T.T -->
+</head>
+<body>
+
+    <div class="container">
+        <div class="header-flex">
+            <h1>Order Calendar</h1>
+            <div class="performance-badge" id="load-info">Benchmarking...</div>
+        </div>
+        <div id='calendar'></div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var calendarEl = document.getElementById('calendar');
+            const startTime = performance.now();
+
+            var calendar = new FullCalendar.Calendar(calendarEl, {
+                initialDate: '1996-07-04', //so it starts to the right date
+                initialView: 'dayGridMonth',
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'dayGridMonth,timeGridWeek'
+                },
+                //this points to the Redis-optimized endpoint
+                events: 'http://localhost:3000/get-calendar-orders',
+                
+                eventClick: function(info) {
+                    alert(info.event.title);
+                },
+                
+                //triggers when the events are successfully fetched and plotted
+                eventSourceSuccess: function() {
+                    const endTime = performance.now();
+                    const duration = (endTime - startTime).toFixed(2);
+                    document.getElementById('load-info').innerText = `Total Plotting Time: ${duration}ms`;
+                },
+
+                loading: function(isLoading) {
+                    if (!isLoading) {
+                        console.log("Data rendering finished.");
+                    }
+                },
+
+                height: 'auto'
+            });
+
+            calendar.render();
+        });
+    </script>
+</body>
+</html>
